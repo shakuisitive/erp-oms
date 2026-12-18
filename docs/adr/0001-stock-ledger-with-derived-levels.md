@@ -1,6 +1,6 @@
 # Stock is a ledger; stock levels and reservations are derived
 
-Every change in stock is recorded as an immutable stock movement: inserted once, never updated or deleted. A stock level (per variant, per location, plus in transit) is never stored. It's computed as the sum of that variant's stock movements. By the same rule, the reserved quantity is computed from the lines of pending fulfilments, so available = stock level − reserved is computed too. We chose this so every number on screen can be traced back to the movements or fulfilment lines behind it. There's no stored counter that can drift out of sync with its history, and the full audit trail comes for free, which is what an ERP is expected to provide.
+Every change in stock is recorded as an immutable stock movement: inserted once, never updated or deleted. A stock level (per variant, per location) is never stored. It's computed as the sum of that variant's stock movements at that location. By the same rule, the reserved quantity is computed from the lines of pending fulfilments, the in-transit quantity from the lines of Dispatched stock transfers, and available = stock level − reserved. We chose this so every number on screen can be traced back to the movements or fulfilment lines behind it. There's no stored counter that can drift out of sync with its history, and the full audit trail comes for free, which is what an ERP is expected to provide.
 
 ## Considered Options
 

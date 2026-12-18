@@ -149,3 +149,9 @@ Hints: Shopify as a headless source of products; ERP.
 - **Assumed:** Slices 1–5 are built and demoed on seed products, which have no Shopify ID. Shopify sync is built last. Sync only archives variants that came from Shopify, so seed variants are never touched. Before the real demo, we run the reset command and remove seed products, so the catalogue is Shopify-only.
 - **Why:** The core requirement is inbound, transfers and orders. Shopify setup needs manual steps outside the code. If the Shopify slice runs out of time, the demo still works end to end on seed products.
 - **If the other reading was correct (Shopify is the core of the task):** move the sync slice to straight after the skeleton. No design change is needed.
+
+### A23. Hosted Supabase only: one project for the app, one for tests
+
+- **Assumed:** There's no local Supabase or Docker. "erp-oms" serves the app and the Vercel demo. "erp-oms-test" is used only by the Vitest integration tests. Both get the same schema from the same migration files, pushed with the Supabase CLI (via npx), linked to each project in turn.
+- **Why:** This avoids running Docker locally. Tests run against the same kind of hosted Postgres the demo uses, and can never wipe or pollute demo data.
+- **If the other reading was correct (local development database):** run `supabase start` and point the tests at it. The migrations and tests stay the same.

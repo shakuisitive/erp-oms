@@ -10,4 +10,4 @@ Every action that changes stock or reservations is one Postgres function, called
 ## Consequences
 
 - Business rules are written in SQL (plpgsql) and kept in migrations. Next.js handles input validation and screens only.
-- The rules are tested with integration tests against a real local Postgres (Supabase in Docker), not with mocks.
+- The rules are tested with integration tests against a real Postgres, not mocks: a separate hosted Supabase project ("erp-oms-test") that gets the same migrations as the app project ("erp-oms"), so tests never touch demo data.
