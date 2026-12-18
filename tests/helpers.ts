@@ -41,3 +41,7 @@ export async function variantIds(): Promise<number[]> {
 export async function receive(db: SupabaseClient, lines: { variant_id: number; quantity: number }[], supplier = "Acme") {
   return db.rpc("create_goods_receipt", { p_supplier: supplier, p_received_on: "2026-12-01", p_lines: lines });
 }
+
+export async function dispatch(db: SupabaseClient, lines: { variant_id: number; quantity: number }[]) {
+  return db.rpc("dispatch_stock_transfer", { p_lines: lines });
+}
