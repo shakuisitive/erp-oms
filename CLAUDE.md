@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues and specs live as local markdown files under `.scratch/<feature-slug>/`. See `docs/agents/issue-tracker.md`.
+Issues and specs live in GitHub Issues on `shakuisitive/erp-oms` (via the `gh` CLI). See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 
