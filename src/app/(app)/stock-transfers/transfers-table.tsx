@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createClient } from "@/lib/supabase/server";
-import { fmt, StatusBadge } from "./status-badge";
+import { formatTimestamp as fmt } from "./format";
+import { StatusBadge } from "./status-badge";
 
 export async function TransfersTable() {
   const supabase = await createClient();

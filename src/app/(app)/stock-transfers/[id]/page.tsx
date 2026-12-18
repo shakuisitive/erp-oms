@@ -8,7 +8,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { one } from "@/lib/relation";
 import { createClient } from "@/lib/supabase/server";
 import { TableSkeleton } from "../../table-skeleton";
-import { fmt, StatusBadge } from "../status-badge";
+import { formatTimestamp as fmt } from "../format";
+import { StatusBadge } from "../status-badge";
 import { ReceiveButton } from "./receive-button";
 
 export const metadata = { title: "Stock transfer" };

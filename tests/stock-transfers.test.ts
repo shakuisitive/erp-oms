@@ -85,6 +85,18 @@ describe("dispatch stock transfer", () => {
     expect((await dispatch(db, [{ variant_id: ids[0], quantity: 5 }])).error).toBeNull();
     expect((await dispatch(db, [{ variant_id: ids[0], quantity: 1 }])).error?.message).toMatch(/not enough available/i);
   });
+
+  it("serialises concurrent dispatches: only one of two can take the last units", async () => {
+    const db = await loggedInClient();
+    await receive(db, [{ variant_id: ids[0], quantity: 5 }]);
+    const results = await Promise.all([
+      dispatch(await loggedInClient(), [{ variant_id: ids[0], quantity: 5 }]),
+      dispatch(await loggedInClient(), [{ variant_id: ids[0], quantity: 5 }]),
+    ]);
+    expect(results.filter((r) => r.error === null)).toHaveLength(1);
+    expect(results.filter((r) => r.error)[0].error!.message).toMatch(/not enough available/i);
+    expect((await overview(ids[0])).warehouse_on_hand).toBe(0);
+  });
 });
 
 describe("receive stock transfer", () => {
@@ -132,7 +144,7 @@ describe("ledger", () => {
       [4, "outlet", "stock_transfer", "TR-0001"],
       [-2, "warehouse", "stock_transfer", "TR-0002"],
     ]);
-    // Stock on hand + In transit = everything ever received.
+    // Stock levels at both Locations + In transit = everything ever received.
     const o = await overview(ids[0]);
     expect(o.warehouse_on_hand + o.outlet_on_hand + o.in_transit).toBe(10);
     expect(o).toMatchObject({ warehouse_on_hand: 4, outlet_on_hand: 4, in_transit: 2 });

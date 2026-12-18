@@ -29,8 +29,8 @@ export default function MovementsPage({ params }: { params: Promise<{ variantId:
 
 const TYPE_LABEL: Record<string, string> = {
   goods_receipt: "Goods receipt",
-  transfer_dispatch: "Transfer dispatched",
-  transfer_receive: "Transfer received",
+  transfer_dispatch: "Stock transfer dispatched",
+  transfer_receive: "Stock transfer received",
 };
 const DOC_PATH: Record<string, string> = { goods_receipt: "goods-receipts", stock_transfer: "stock-transfers" };
 
