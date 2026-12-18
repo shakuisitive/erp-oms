@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { TableSkeleton } from "../../table-skeleton";
 import { formatTimestamp as fmt } from "../../format";
 import { channelLabel, FulfilmentStatusBadge, OrderStatusBadge } from "../status";
+import { CancelButton } from "./cancel-button";
 
 export const metadata = { title: "Order" };
 
@@ -60,13 +61,14 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <Card className="py-0">
-        <CardHeader className="flex flex-row flex-wrap items-center gap-x-6 gap-y-1 border-b py-4">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b py-4">
           <CardTitle className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
             <span className="font-mono">{order.number}</span>
             <OrderStatusBadge status={order.status!} />
             <span className="text-sm font-normal text-muted-foreground">{channelLabel(order.channel!)}</span>
             <span className="text-sm font-normal text-muted-foreground">Created: {fmt(order.created_at)} UTC</span>
           </CardTitle>
+          {order.status === "confirmed" && <CancelButton id={order.id!} />}
         </CardHeader>
         <CardContent className="flex flex-col gap-1 py-4 text-sm">
           <div>
