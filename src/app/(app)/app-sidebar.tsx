@@ -29,9 +29,9 @@ export function AppSidebar() {
   const pathname = usePathname();
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
-        <div className="flex items-center gap-2 px-2 py-1.5 font-semibold">
-          <ClipboardList className="size-5 shrink-0" />
+      <SidebarHeader className="h-14 justify-center border-b">
+        <div className="flex items-center gap-2 px-1 font-semibold">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground"><ClipboardList className="size-4" /></span>
           <span className="truncate group-data-[collapsible=icon]:hidden">ERP · OMS</span>
         </div>
       </SidebarHeader>

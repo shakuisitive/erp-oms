@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createClient } from "@/lib/supabase/server";
 
@@ -20,13 +21,14 @@ export default async function ProductsPage() {
   const money = new Intl.NumberFormat("en", { style: "currency", currency });
 
   return (
-    <div className="rounded-md border">
+    <Card className="py-0">
+      <CardContent className="p-0">
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/50">
-            <TableHead>Product / Variant</TableHead>
+            <TableHead className="pl-4">Product / Variant</TableHead>
             <TableHead>SKU</TableHead>
-            <TableHead className="text-right">Price ({currency})</TableHead>
+            <TableHead className="pr-4 text-right">Price ({currency})</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -39,7 +41,7 @@ export default async function ProductsPage() {
           )}
           {products.flatMap((p) => [
             <TableRow key={`p${p.id}`} className="bg-muted/30 hover:bg-muted/30">
-              <TableCell colSpan={3} className="font-semibold">
+              <TableCell colSpan={3} className="px-4 py-2.5 font-semibold">
                 {p.title}
                 <span className="ml-2 text-xs font-normal text-muted-foreground">
                   {p.variants.length} variant{p.variants.length === 1 ? "" : "s"}
@@ -48,7 +50,7 @@ export default async function ProductsPage() {
             </TableRow>,
             ...p.variants.map((v) => (
               <TableRow key={`v${v.id}`}>
-                <TableCell className="pl-8">{v.title}</TableCell>
+                <TableCell className="pl-9">{v.title}</TableCell>
                 <TableCell>
                   {v.sku ? (
                     <span className="font-mono text-xs">{v.sku}</span>
@@ -58,12 +60,13 @@ export default async function ProductsPage() {
                     </Badge>
                   )}
                 </TableCell>
-                <TableCell className="text-right tabular-nums">{money.format(Number(v.price))}</TableCell>
+                <TableCell className="pr-4 text-right tabular-nums">{money.format(Number(v.price))}</TableCell>
               </TableRow>
             )),
           ])}
         </TableBody>
       </Table>
-    </div>
+      </CardContent>
+    </Card>
   );
 }

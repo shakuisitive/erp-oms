@@ -1,7 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 
+/**
+ * Server-side Supabase client bound to the request cookies.
+ * With cacheComponents, auth calls use Date.now(), so tell Next.js this is request-time IO first.
+ */
 export async function createClient() {
+  await io();
   const cookieStore = await cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
