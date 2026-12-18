@@ -14,11 +14,16 @@ export const password = process.env.DEMO_USER_PASSWORD!;
 export const serviceClient = () => createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!, noSession);
 export const anonClient = () => createClient(url, anon, noSession);
 
-export async function loggedInClient(): Promise<SupabaseClient> {
-  const c = anonClient();
-  const { error } = await c.auth.signInWithPassword({ email, password });
-  if (error) throw new Error(`Login failed: ${error.message}`);
-  return c;
+// One sign-in per test file: signing in per test trips Supabase's auth rate limit.
+let session: Promise<SupabaseClient> | undefined;
+export function loggedInClient(): Promise<SupabaseClient> {
+  session ??= (async () => {
+    const c = anonClient();
+    const { error } = await c.auth.signInWithPassword({ email, password });
+    if (error) throw new Error(`Login failed: ${error.message}`);
+    return c;
+  })();
+  return session;
 }
 
 export async function seedTestProject() {

@@ -16,7 +16,7 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 
-// Modules in glossary terms. Entries without an href aren't built yet.
+// Modules in glossary terms.
 const SECTIONS = [
   { label: "Catalogue", items: [{ label: "Products", href: "/products", icon: Tag }] },
   {
@@ -31,7 +31,7 @@ const SECTIONS = [
     label: "Sales",
     items: [
       { label: "Orders", href: "/orders", icon: ShoppingCart },
-      { label: "Fulfilments", icon: Truck },
+      { label: "Fulfilments", href: "/fulfilments", icon: Truck },
     ],
   },
 ] as const;
@@ -54,21 +54,14 @@ export function AppSidebar() {
               <SidebarMenu>
                 {section.items.map((item) => (
                   <SidebarMenuItem key={item.label}>
-                    {"href" in item ? (
-                      <SidebarMenuButton
-                        isActive={pathname.startsWith(item.href)}
-                        tooltip={item.label}
-                        render={<Link href={item.href} />}
-                      >
-                        <item.icon />
-                        <span>{item.label}</span>
-                      </SidebarMenuButton>
-                    ) : (
-                      <SidebarMenuButton disabled tooltip={`${item.label} (coming soon)`} aria-disabled="true">
-                        <item.icon />
-                        <span>{item.label}</span>
-                      </SidebarMenuButton>
-                    )}
+                    <SidebarMenuButton
+                      isActive={pathname.startsWith(item.href)}
+                      tooltip={item.label}
+                      render={<Link href={item.href} />}
+                    >
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>

@@ -31,8 +31,9 @@ const TYPE_LABEL: Record<string, string> = {
   goods_receipt: "Goods receipt",
   transfer_dispatch: "Stock transfer dispatched",
   transfer_receive: "Stock transfer received",
+  fulfilment: "Order fulfilled",
 };
-const DOC_PATH: Record<string, string> = { goods_receipt: "goods-receipts", stock_transfer: "stock-transfers" };
+const DOC_PATH: Record<string, string> = { goods_receipt: "goods-receipts", stock_transfer: "stock-transfers", order: "orders" };
 
 async function Movements({ params }: { params: Promise<{ variantId: string }> }) {
   const { variantId } = await params;
