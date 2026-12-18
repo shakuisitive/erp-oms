@@ -124,16 +124,18 @@ describe("ledger access", () => {
     const db = await loggedInClient();
     const wh = (await serviceClient().from("locations").select("id").eq("code", "warehouse").single()).data!.id;
     await receive(db, [{ variant_id: ids[0], quantity: 3 }]);
+    const lineId = (await serviceClient().from("goods_receipt_lines").select("id").limit(1).single()).data!.id;
 
     const attempts = [
-      await db.from("stock_movements").insert({ variant_id: ids[0], location_id: wh, quantity: 100, movement_type: "goods_receipt", goods_receipt_line_id: 1 }),
+      await db.from("stock_movements").insert({ variant_id: ids[0], location_id: wh, quantity: 100, movement_type: "goods_receipt", goods_receipt_line_id: lineId }),
       await db.from("stock_movements").update({ quantity: 999 }).neq("id", 0),
       await db.from("stock_movements").delete().neq("id", 0),
       await db.from("goods_receipts").insert({ number: "GR-9999", supplier: "x", received_on: "2026-12-01" }),
       await db.from("goods_receipt_lines").insert({ goods_receipt_id: 1, variant_id: ids[0], quantity: 1 }),
       await db.from("goods_receipts").delete().neq("id", 0),
     ];
-    for (const r of attempts) expect(r.error).not.toBeNull();
+    // 42501 = insufficient_privilege: denied by missing grants, not by a constraint or RLS filtering.
+    for (const r of attempts) expect(r.error?.code).toBe("42501");
     expect((await levels(ids[0])).warehouse).toBe(3);
   });
 

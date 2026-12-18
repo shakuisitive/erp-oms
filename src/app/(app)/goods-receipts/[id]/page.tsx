@@ -45,7 +45,7 @@ async function Receipt({ params }: { params: Promise<{ id: string }> }) {
         <CardTitle className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
           <span className="font-mono">{data.number}</span>
           <span className="text-sm font-normal text-muted-foreground">Supplier: {data.supplier}</span>
-          <span className="text-sm font-normal text-muted-foreground">Received: {data.received_on}</span>
+          <span className="text-sm font-normal text-muted-foreground">Arrived on: {data.received_on}</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">

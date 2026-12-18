@@ -26,7 +26,7 @@ export function ReceiptForm({ variants, today }: { variants: { id: number; label
               <Input id="supplier" name="supplier" required />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="received_on">Received on</Label>
+              <Label htmlFor="received_on">Arrived on</Label>
               <Input id="received_on" name="received_on" type="date" defaultValue={today} required />
             </div>
           </div>

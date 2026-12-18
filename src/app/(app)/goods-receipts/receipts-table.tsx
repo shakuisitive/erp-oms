@@ -19,7 +19,7 @@ export async function ReceiptsTable() {
             <TableRow className="bg-muted/50">
               <TableHead className="pl-4">Number</TableHead>
               <TableHead>Supplier</TableHead>
-              <TableHead>Received</TableHead>
+              <TableHead>Arrived on</TableHead>
               <TableHead className="text-right">Lines</TableHead>
               <TableHead className="pr-4 text-right">Units</TableHead>
             </TableRow>
