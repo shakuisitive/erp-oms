@@ -1,19 +1,14 @@
 import { Suspense } from "react";
 import { TableSkeleton } from "../table-skeleton";
 import { InventoryTable } from "./inventory-table";
-import { SearchBox } from "./search-box";
 
 export const metadata = { title: "Inventory" };
 
-export default function InventoryPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+// The list is small, so the server loads every active Variant once and the search filters in the browser.
+export default function InventoryPage() {
   return (
-    <div className="flex flex-col gap-4">
-      <Suspense fallback={null}>
-        <SearchBox />
-      </Suspense>
-      <Suspense fallback={<TableSkeleton />}>
-        <InventoryTable searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<TableSkeleton />}>
+      <InventoryTable />
+    </Suspense>
   );
 }
