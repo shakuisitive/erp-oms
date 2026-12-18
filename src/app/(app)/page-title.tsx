@@ -7,6 +7,9 @@ const TITLES: { match: RegExp; title: string; description: string }[] = [
   { match: /^\/goods-receipts$/, title: "Goods receipts", description: "Stock received from Suppliers into the Warehouse" },
   { match: /^\/goods-receipts\/new$/, title: "New goods receipt", description: "Record Stock arriving at the Warehouse" },
   { match: /^\/goods-receipts\/[^/]+$/, title: "Goods receipt", description: "Read-only record of a goods receipt" },
+  { match: /^\/stock-transfers$/, title: "Stock transfers", description: "Stock moving from the Warehouse to the Outlet" },
+  { match: /^\/stock-transfers\/new$/, title: "New stock transfer", description: "Dispatch Stock from the Warehouse; it is In transit until received" },
+  { match: /^\/stock-transfers\/[^/]+$/, title: "Stock transfer", description: "Lines, status and Receive at the Outlet" },
   { match: /^\/inventory$/, title: "Inventory", description: "Stock by Variant and Location" },
   { match: /^\/inventory\/[^/]+$/, title: "Stock movements", description: "Every change in Stock for one Variant" },
 ];

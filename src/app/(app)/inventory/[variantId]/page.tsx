@@ -27,8 +27,12 @@ export default function MovementsPage({ params }: { params: Promise<{ variantId:
   );
 }
 
-const TYPE_LABEL: Record<string, string> = { goods_receipt: "Goods receipt" };
-const DOC_PATH: Record<string, string> = { goods_receipt: "goods-receipts" };
+const TYPE_LABEL: Record<string, string> = {
+  goods_receipt: "Goods receipt",
+  transfer_dispatch: "Transfer dispatched",
+  transfer_receive: "Transfer received",
+};
+const DOC_PATH: Record<string, string> = { goods_receipt: "goods-receipts", stock_transfer: "stock-transfers" };
 
 async function Movements({ params }: { params: Promise<{ variantId: string }> }) {
   const { variantId } = await params;
