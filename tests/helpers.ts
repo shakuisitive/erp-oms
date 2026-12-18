@@ -24,3 +24,20 @@ export async function loggedInClient(): Promise<SupabaseClient> {
 export async function seedTestProject() {
   await seed(serviceClient(), { demoEmail: email, demoPassword: password });
 }
+
+/** Every test file that touches documents or stock starts from a clean erp-oms-test. */
+export async function resetTestProject() {
+  const { error } = await serviceClient().rpc("reset_data", { p_include_catalogue: false });
+  if (error) throw new Error(`Reset failed: ${error.message}`);
+  await seedTestProject();
+}
+
+export async function variantIds(): Promise<number[]> {
+  const { data, error } = await serviceClient().from("variants").select("id").is("archived_at", null).order("id");
+  if (error) throw new Error(error.message);
+  return data!.map((v) => v.id);
+}
+
+export async function receive(db: SupabaseClient, lines: { variant_id: number; quantity: number }[], supplier = "Acme") {
+  return db.rpc("create_goods_receipt", { p_supplier: supplier, p_received_on: "2026-12-01", p_lines: lines });
+}
