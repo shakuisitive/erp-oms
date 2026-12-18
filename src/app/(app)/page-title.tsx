@@ -2,17 +2,27 @@
 
 import { usePathname } from "next/navigation";
 
-const TITLES: Record<string, { title: string; description: string }> = {
-  "/products": { title: "Products", description: "Catalogue of products and variants (read-only)" },
-};
+const TITLES: { match: RegExp; title: string; description: string }[] = [
+  { match: /^\/products$/, title: "Products", description: "Catalogue of products and variants (read-only)" },
+  { match: /^\/goods-receipts$/, title: "Goods receipts", description: "Stock received from Suppliers into the Warehouse" },
+  { match: /^\/goods-receipts\/new$/, title: "New goods receipt", description: "Record Stock arriving at the Warehouse" },
+  { match: /^\/goods-receipts\/[^/]+$/, title: "Goods receipt", description: "Read-only record of a receipt" },
+  { match: /^\/inventory$/, title: "Inventory", description: "Stock by Variant and Location" },
+  { match: /^\/inventory\/[^/]+$/, title: "Stock movements", description: "Every change in Stock for one Variant" },
+];
+
+function useTitle() {
+  const pathname = usePathname();
+  return TITLES.find((t) => t.match.test(pathname));
+}
 
 export function PageTitle() {
-  const page = TITLES[usePathname()];
+  const page = useTitle();
   return <h1 className="text-sm font-semibold">{page?.title ?? ""}</h1>;
 }
 
 export function PageHeading() {
-  const page = TITLES[usePathname()];
+  const page = useTitle();
   if (!page) return null;
   return (
     <div className="mb-6">
