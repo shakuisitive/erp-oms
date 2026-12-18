@@ -99,7 +99,8 @@ describe("fulfil", () => {
     const db = await loggedInClient();
     await stock(db);
     const o = await splitOrder(db);
-    const [a, b] = await Promise.all([fulfil(db, o.outlet), fulfil(await loggedInClient(), o.outlet)]);
+    // Same session, concurrent requests: the row lock is what serialises them.
+    const [a, b] = await Promise.all([fulfil(db, o.outlet), fulfil(db, o.outlet)]);
     expect([a.error, b.error].filter((e) => e === null)).toHaveLength(1);
     expect((await overview(db)).outlet_on_hand).toBe(0);
   });
@@ -129,8 +130,8 @@ describe("fulfil", () => {
     expect(sum("goods_receipt")).toBe(14);
     expect(sum("fulfilment")).toBe(-7);
     expect(sum()).toBe(14 - 4 + 4 - 7); // receipts, dispatch, receive, fulfilments
-    const o2 = await overview(db);
-    expect(o2.warehouse_on_hand + o2.outlet_on_hand + o2.in_transit).toBe(7);
+    const levels = await overview(db);
+    expect(levels.warehouse_on_hand + levels.outlet_on_hand + levels.in_transit).toBe(7);
   });
 
   it("keeps the ledger append-only for the service role", async () => {
@@ -180,7 +181,7 @@ describe("cancel order", () => {
     const db = await loggedInClient();
     await stock(db);
     const o = await splitOrder(db);
-    const [c, f] = await Promise.all([cancel(db, o.id), fulfil(await loggedInClient(), o.outlet)]);
+    const [c, f] = await Promise.all([cancel(db, o.id), fulfil(db, o.outlet)]);
     expect([c.error, f.error].filter((e) => e === null)).toHaveLength(1);
     const s = await status(db, o.id);
     expect(s).toBe(c.error === null ? "cancelled" : "partially_fulfilled");
