@@ -47,3 +47,7 @@ Two hosted Supabase projects: **erp-oms** (app/demo) and **erp-oms-test** (tests
 5. `npm run dev`; `npm test` runs integration tests against erp-oms-test.
 
 The service-role key is server/CLI only and is never prefixed `NEXT_PUBLIC_`.
+
+### Vercel
+
+Set these env vars in the Vercel project (Production): `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the **erp-oms** project. The service-role key and demo password are only needed locally for `npm run seed`, so don't add them to Vercel.

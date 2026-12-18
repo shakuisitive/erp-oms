@@ -51,6 +51,8 @@ describe("logged-in client", () => {
 describe("anonymous client", () => {
   it.each(TABLES)("reads nothing from %s", async (table) => {
     const { data, error } = await anonClient().from(table).select("*");
-    expect(error !== null || data!.length === 0).toBe(true);
+    // anon has no grant, so the query must fail rather than return an empty list
+    expect(error).not.toBeNull();
+    expect(data).toBeNull();
   });
 });
