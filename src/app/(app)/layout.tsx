@@ -28,19 +28,19 @@ async function UserMenu() {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
-      <AppSidebar />
+      <Suspense fallback={null}><AppSidebar /></Suspense>
       <SidebarInset className="bg-muted/40">
         <header className="flex h-14 items-center gap-2 border-b bg-background px-4 shadow-xs">
           <SidebarTrigger />
           <Separator orientation="vertical" className="mx-1 h-4" />
-          <PageTitle />
+          <Suspense fallback={null}><PageTitle /></Suspense>
           <div className="ml-auto flex items-center gap-3">
             <Suspense fallback={null}>
               <UserMenu />
             </Suspense>
           </div>
         </header>
-        <main className="flex-1 p-6 lg:p-8"><PageHeading />{children}</main>
+        <main className="flex-1 p-6 lg:p-8"><Suspense fallback={null}><PageHeading /></Suspense>{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );

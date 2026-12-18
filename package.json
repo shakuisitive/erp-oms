@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "seed": "tsx scripts/seed.ts",
+    "reset": "tsx scripts/reset.ts",
     "test": "vitest run"
   },
   "dependencies": {

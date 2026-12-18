@@ -22,8 +22,8 @@ const SECTIONS = [
   {
     label: "Inventory",
     items: [
-      { label: "Inventory", icon: Boxes },
-      { label: "Goods receipts", icon: PackageCheck },
+      { label: "Inventory", href: "/inventory", icon: Boxes },
+      { label: "Goods receipts", href: "/goods-receipts", icon: PackageCheck },
       { label: "Stock transfers", icon: ArrowLeftRight },
     ],
   },
