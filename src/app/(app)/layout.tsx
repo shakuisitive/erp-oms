@@ -40,7 +40,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </Suspense>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 p-6"><PageHeading />{children}</main>
+        <main className="flex-1 p-6 lg:p-8"><PageHeading />{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );

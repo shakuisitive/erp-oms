@@ -53,3 +53,5 @@ The service-role key is server/CLI only and is never prefixed `NEXT_PUBLIC_`.
 Set these env vars in the Vercel project (Production): `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the **erp-oms** project. The service-role key and demo password are only needed locally for `npm run seed`, so don't add them to Vercel.
 
 > **Migrations convention:** every new public table needs an explicit `grant ... to service_role` (new Supabase projects don't grant it) and `revoke all ... from anon, authenticated` followed by `grant select ... to authenticated`. Apply with `npx supabase db push --remote` (without `--remote` it targets a local stack).
+
+> **Page convention (Next 16 `cacheComponents`):** every data page keeps its shell static and puts the data-fetching component inside `<Suspense>` with a skeleton fallback (see `src/app/(app)/products/`). All Supabase access goes through `createClient()` in `src/lib/supabase/server.ts`, which calls `await io()` first.

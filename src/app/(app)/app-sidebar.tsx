@@ -8,6 +8,7 @@ import {
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -16,14 +17,24 @@ import {
 } from "@/components/ui/sidebar";
 
 // Modules in glossary terms. Entries without an href aren't built yet.
-const MODULES = [
-  { label: "Products", href: "/products", icon: Tag },
-  { label: "Inventory", icon: Boxes },
-  { label: "Goods receipts", icon: PackageCheck },
-  { label: "Stock transfers", icon: ArrowLeftRight },
-  { label: "Orders", icon: ShoppingCart },
-  { label: "Fulfilments", icon: Truck },
-];
+const SECTIONS = [
+  { label: "Catalogue", items: [{ label: "Products", href: "/products", icon: Tag }] },
+  {
+    label: "Inventory",
+    items: [
+      { label: "Inventory", icon: Boxes },
+      { label: "Goods receipts", icon: PackageCheck },
+      { label: "Stock transfers", icon: ArrowLeftRight },
+    ],
+  },
+  {
+    label: "Sales",
+    items: [
+      { label: "Orders", icon: ShoppingCart },
+      { label: "Fulfilments", icon: Truck },
+    ],
+  },
+] as const;
 
 export function AppSidebar() {
   const pathname = usePathname();
@@ -36,31 +47,34 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {MODULES.map(({ label, href, icon: Icon }) => (
-                <SidebarMenuItem key={label}>
-                  {href ? (
-                    <SidebarMenuButton
-                      isActive={pathname.startsWith(href)}
-                      tooltip={label}
-                      render={<Link href={href} />}
-                    >
-                      <Icon />
-                      <span>{label}</span>
-                    </SidebarMenuButton>
-                  ) : (
-                    <SidebarMenuButton disabled tooltip={`${label} (coming soon)`} aria-disabled="true">
-                      <Icon />
-                      <span>{label}</span>
-                    </SidebarMenuButton>
-                  )}
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {SECTIONS.map((section) => (
+          <SidebarGroup key={section.label}>
+            <SidebarGroupLabel>{section.label}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {section.items.map((item) => (
+                  <SidebarMenuItem key={item.label}>
+                    {"href" in item ? (
+                      <SidebarMenuButton
+                        isActive={pathname.startsWith(item.href)}
+                        tooltip={item.label}
+                        render={<Link href={item.href} />}
+                      >
+                        <item.icon />
+                        <span>{item.label}</span>
+                      </SidebarMenuButton>
+                    ) : (
+                      <SidebarMenuButton disabled tooltip={`${item.label} (coming soon)`} aria-disabled="true">
+                        <item.icon />
+                        <span>{item.label}</span>
+                      </SidebarMenuButton>
+                    )}
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
       <SidebarRail />
     </Sidebar>
