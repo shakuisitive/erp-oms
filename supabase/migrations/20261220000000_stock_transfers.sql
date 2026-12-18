@@ -36,11 +36,27 @@ create policy "authenticated read" on public.stock_transfer_lines for select to 
 -- Ledger: each movement now has exactly one source line, a goods receipt line or a transfer line.
 alter table public.stock_movements add column stock_transfer_line_id bigint references public.stock_transfer_lines (id);
 create index stock_movements_stock_transfer_line_idx on public.stock_movements (stock_transfer_line_id);
-alter table public.stock_movements drop constraint stock_movements_check;
-alter table public.stock_movements add check (num_nonnulls(goods_receipt_line_id, stock_transfer_line_id) = 1);
-alter table public.stock_movements drop constraint stock_movements_movement_type_check;
+-- Replace the two old check constraints (source line, movement type) without relying on their
+-- auto-generated names: find them by definition, then add explicitly named replacements.
+do $$
+declare
+  c record;
+begin
+  for c in
+    select conname from pg_constraint
+    where conrelid = 'public.stock_movements'::regclass
+      and contype = 'c'
+      and (pg_get_constraintdef(oid) like '%num_nonnulls%' or pg_get_constraintdef(oid) like '%movement_type%')
+  loop
+    execute format('alter table public.stock_movements drop constraint %I', c.conname);
+  end loop;
+end;
+$$;
 alter table public.stock_movements
-  add check (movement_type in ('goods_receipt', 'transfer_dispatch', 'transfer_receive'));
+  add constraint stock_movements_one_source_line check (num_nonnulls(goods_receipt_line_id, stock_transfer_line_id) = 1);
+alter table public.stock_movements
+  add constraint stock_movements_movement_type_known
+  check (movement_type in ('goods_receipt', 'transfer_dispatch', 'transfer_receive'));
 
 -- In transit per variant: lines of Dispatched transfers.
 create view public.stock_in_transit with (security_invoker = true) as
