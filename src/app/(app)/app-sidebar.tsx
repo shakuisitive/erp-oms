@@ -30,7 +30,7 @@ const SECTIONS = [
   {
     label: "Sales",
     items: [
-      { label: "Orders", icon: ShoppingCart },
+      { label: "Orders", href: "/orders", icon: ShoppingCart },
       { label: "Fulfilments", icon: Truck },
     ],
   },
