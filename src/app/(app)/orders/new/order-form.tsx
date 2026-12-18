@@ -42,6 +42,7 @@ export function OrderForm({ variants, currency }: { variants: Variant[]; currenc
       const result = await proposeAllocationAction(ch, pairs.map(([variant_id, quantity]) => ({ variant_id, quantity })));
       if (id !== requestId.current) return;
       setProposalFailed(result === null);
+      if (result === null) setProposal({});
       if (result) setProposal(Object.fromEntries(result.map((p) => [p.variant_id, p])));
     }, 250);
     return () => clearTimeout(t);

@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { one } from "@/lib/relation";
 import { createClient } from "@/lib/supabase/server";
 import { TableSkeleton } from "../../table-skeleton";
-import { formatTimestamp as fmt } from "../../stock-transfers/format";
+import { formatTimestamp as fmt } from "../../format";
 import { channelLabel, FulfilmentStatusBadge, OrderStatusBadge } from "../status";
 
 export const metadata = { title: "Order" };

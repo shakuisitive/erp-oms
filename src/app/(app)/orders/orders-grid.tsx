@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatTimestamp } from "../stock-transfers/format";
+import { formatTimestamp } from "../format";
 import { CHANNELS, channelLabel, ORDER_STATUSES, OrderStatusBadge } from "./status";
 
 type Row = { id: number; number: string; channel: string; customer_name: string; created_at: string; total: number; status: string };
