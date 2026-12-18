@@ -34,3 +34,16 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Setup (slice 1)
+
+Two hosted Supabase projects: **erp-oms** (app/demo) and **erp-oms-test** (tests only).
+
+1. Copy `.env.example` to `.env.local` (app project) and fill in the URL, anon key, service-role key and demo password. Create `.env.test.local` for the test project the same way, plus `APP_PROJECT_REF` (the app project's ref, so tests refuse to run against it).
+2. Apply migrations to each project in turn:
+   `npx supabase login`, then for each project `npx supabase link --project-ref <ref>` and `npx supabase db push`.
+3. In each project's dashboard, turn off **Authentication → Sign In / Providers → Allow new users to sign up**.
+4. `npm run seed` seeds the app project (demo user, locations, currency, sample products).
+5. `npm run dev`; `npm test` runs integration tests against erp-oms-test.
+
+The service-role key is server/CLI only and is never prefixed `NEXT_PUBLIC_`.
