@@ -153,3 +153,21 @@ describe("ledger access", () => {
     expect(error).not.toBeNull();
   });
 });
+
+describe("ledger is append-only even for the service role", () => {
+  it("denies update and delete, but reset_data still clears the ledger", async () => {
+    const svc = serviceClient();
+    expect((await receive(await loggedInClient(), [{ variant_id: ids[0], quantity: 2 }])).error).toBeNull();
+
+    const attempts = [
+      await svc.from("stock_movements").update({ quantity: 999 }).neq("id", 0),
+      await svc.from("stock_movements").delete().neq("id", 0),
+    ];
+    for (const r of attempts) expect(r.error?.code).toBe("42501");
+    expect((await levels(ids[0])).warehouse).toBe(2);
+
+    expect((await svc.rpc("reset_data", { p_include_catalogue: false })).error).toBeNull();
+    const mv = await svc.from("stock_movements").select("id", { count: "exact", head: true });
+    expect(mv.count).toBe(0);
+  });
+});
