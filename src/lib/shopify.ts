@@ -144,3 +144,26 @@ export async function fetchCatalogue(): Promise<ShopifyCatalogue> {
   }
   return { currency, products };
 }
+
+/** Runs one Admin GraphQL request with the cached client-credentials token. Throws ShopifyError on HTTP or top-level GraphQL errors. */
+export async function shopifyGraphql<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
+  const { domain } = config();
+  const token = await getToken();
+  const res = await call(
+    `https://${domain}/admin/api/${API_VERSION}/graphql.json`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": token },
+      body: JSON.stringify({ query, variables }),
+    },
+    "graphql request",
+  );
+  if (!res.ok) {
+    if (res.status === 401) cached = null;
+    throw new ShopifyError(`Shopify GraphQL request failed (HTTP ${res.status}).`);
+  }
+  const body = (await res.json().catch(() => null)) as { data?: T; errors?: { message: string }[] } | null;
+  if (body?.errors?.length) throw new ShopifyError(`Shopify returned errors: ${body.errors.map((e) => e.message).join("; ")}`);
+  if (!body?.data) throw new ShopifyError("Shopify returned an unexpected response.");
+  return body.data;
+}
