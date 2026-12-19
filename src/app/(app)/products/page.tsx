@@ -2,15 +2,23 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProductsTable } from "./products-table";
+import { SyncPanel } from "./sync-panel";
 
 export const metadata = { title: "Products" };
 
 // The page shell is static; the data streams in below (see README conventions).
 export default function ProductsPage() {
   return (
-    <Suspense fallback={<TableSkeleton />}>
-      <ProductsTable />
-    </Suspense>
+    <div className="flex flex-col gap-4">
+      <div className="flex justify-end">
+        <Suspense fallback={<Skeleton className="h-8 w-40" />}>
+          <SyncPanel />
+        </Suspense>
+      </div>
+      <Suspense fallback={<TableSkeleton />}>
+        <ProductsTable />
+      </Suspense>
+    </div>
   );
 }
 

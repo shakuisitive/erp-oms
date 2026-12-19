@@ -67,7 +67,7 @@ The current selling price of one unit of a **Variant**, as set in Shopify, in th
 _Avoid_: cost, rate
 
 **Archived variant**:
-A **Variant** that no longer exists in Shopify. It is kept for history, but can't be used on new **Orders** or **Goods receipts**.
+A **Variant** that Shopify no longer lists as active: deleted there, or its **Product** is draft or archived. It is kept for history, but can't be used on new **Orders** or **Goods receipts**.
 _Avoid_: deleted variant, inactive
 
 ### Inbound

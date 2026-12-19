@@ -8,7 +8,7 @@ export async function ProductsTable() {
   const [{ data: products, error }, { data: settings }] = await Promise.all([
     supabase
       .from("products")
-      .select("id, title, variants(id, title, sku, price)")
+      .select("id, title, variants(id, title, sku, price, archived_at)")
       .order("title")
       .order("title", { referencedTable: "variants" }),
     supabase.from("shop_settings").select("currency_code").maybeSingle(),
@@ -47,8 +47,15 @@ export async function ProductsTable() {
                 </TableCell>
               </TableRow>,
               ...p.variants.map((v) => (
-                <TableRow key={`v${v.id}`}>
-                  <TableCell className="pl-9">{v.title}</TableCell>
+                <TableRow key={`v${v.id}`} className={v.archived_at ? "text-muted-foreground" : undefined}>
+                  <TableCell className="pl-9">
+                    {v.title}
+                    {v.archived_at && (
+                      <Badge variant="outline" className="ml-2 text-muted-foreground">
+                        Archived
+                      </Badge>
+                    )}
+                  </TableCell>
                   <TableCell>
                     {v.sku ? (
                       <span className="font-mono text-xs">{v.sku}</span>
