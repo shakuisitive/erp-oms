@@ -18,7 +18,7 @@ Terms are used as defined in [GLOSSARY.md](GLOSSARY.md). Choices where the brief
 - **Stock ledger** ([ADR 0001](docs/adr/0001-stock-ledger-with-derived-levels.md)): `stock_movements` is append-only. Nothing edits or deletes a movement.
 - **Derived levels:** **Stock level**, **Reserved** and **Available** are always computed from the ledger and the Pending **Fulfilments**, never stored.
 - **Locked Postgres functions** ([ADR 0003](docs/adr/0003-stock-rules-in-postgres-functions.md)): every action that changes stock is one plpgsql function (create goods receipt, dispatch, receive, confirm order, mark fulfilled, cancel order). It locks the variants it touches, checks the rules and writes everything in one transaction, so concurrent orders can't oversell. Next.js validates input and renders screens.
-- **Shopify** ([ADR 0002](docs/adr/0002-shopify-owns-products-app-owns-orders-and-stock.md)): Shopify owns products; this app owns orders and stock. `src/lib/shopify.ts` is a server-only client (client-credentials token cached in memory, Admin GraphQL `2026-10`, only ACTIVE products). The `sync_catalogue` function upserts by Shopify ID, archives missing Shopify variants, and never touches seed variants.
+- **Shopify** ([ADR 0002](docs/adr/0002-shopify-owns-products-app-owns-orders-and-stock.md)): Shopify owns products; this app owns orders and stock. `src/lib/shopify.ts` is a server-only client (client-credentials token cached in memory, Admin GraphQL `2026-10`, only ACTIVE products). The `sync_catalogue` function upserts by Shopify ID, archives missing Shopify variants, and never touches seed variants. **Webhooks:** `POST /api/shopify/webhooks` verifies `X-Shopify-Hmac-Sha256` (HMAC-SHA256 of the raw body with `SHOPIFY_CLIENT_SECRET`) and, for product create/update/delete, runs the same full sync as the button, so retries and duplicates are harmless (A25). The login proxy lets this route through; the Sync button stays.
 - **Stack:** Next.js 16 (Cache Components), Supabase (Postgres, Auth, RLS), shadcn/ui, Vitest.
 
 ## Setup
@@ -37,7 +37,8 @@ The service-role key is server/CLI only and is never prefixed `NEXT_PUBLIC_`.
 
 1. Create a development store and add sample products (`shopify store create`/the CLI's `--demo-data`, or a CSV import).
 2. In the Dev Dashboard (dev.shopify.com/dashboard) create an app with the `read_products` scope only, release a version and install it on the store. The app and the store must belong to the same organisation.
-3. Set `SHOPIFY_STORE_DOMAIN` (e.g. `my-store.myshopify.com`), `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` in `.env.local`. Without them the Sync button is disabled.
+3. (Optional, for auto sync) add webhook subscriptions for `products/create`, `products/update` and `products/delete` to a new app version, with API version `2026-10` and the URL `https://<your-vercel-domain>/api/shopify/webhooks`. See [A25](docs/ASSUMPTIONS.md).
+4. Set `SHOPIFY_STORE_DOMAIN` (e.g. `my-store.myshopify.com`), `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` in `.env.local`. Without them the Sync button is disabled.
 
 ### Vercel
 
@@ -46,11 +47,13 @@ Set these in the Vercel project (Production):
 - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from **erp-oms**.
 - `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET`, as **server-only** variables: never prefix them with `NEXT_PUBLIC_`. Sync runs on the server, so Vercel needs them too.
 
-The service-role key and demo password are only needed locally (seed and reset), so don't add them to Vercel.
+- `SUPABASE_SERVICE_ROLE_KEY` from **erp-oms**, server-only, for the webhook route (it has no signed-in user). Never prefix it with `NEXT_PUBLIC_`.
+
+The demo password is only needed locally (seed and reset), so don't add it to Vercel.
 
 ## Tests
 
-`npm test` runs Vitest against **erp-oms-test** (never the app project). The Shopify client tests use a faked `fetch`, so they need no Shopify account; the rest are integration tests of the Postgres functions. `npm run typecheck` and `npm run lint` are separate.
+`npm test` runs Vitest against **erp-oms-test** (never the app project). The Shopify client and webhook tests use a faked `fetch`/requests, so they need no Shopify account; the rest are integration tests of the Postgres functions. `npm run typecheck` and `npm run lint` are separate.
 
 ## Demo
 
@@ -68,5 +71,7 @@ The service-role key and demo password are only needed locally (seed and reset),
 ## Conventions
 
 > **Migrations:** every new public table needs an explicit `grant ... to service_role` (new Supabase projects don't grant it) and `revoke all ... from anon, authenticated` followed by `grant select ... to authenticated`. New constraints get explicit names. Apply with `npx supabase db push --remote` (without `--remote` it targets a local stack).
+
+> **Supabase clients:** `createClient()` is the cookie-bound client for signed-in users. The only exception is `createAdminClient()` in `src/lib/supabase/admin.ts` (service role, no session), used by the Shopify webhook route.
 
 > **Pages (Next 16 `cacheComponents`):** every data page keeps its shell static and puts the data-fetching component inside `<Suspense>` with a skeleton fallback (see `src/app/(app)/products/`). All Supabase access goes through `createClient()` in `src/lib/supabase/server.ts`, which calls `await io()` first.

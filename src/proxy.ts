@@ -2,6 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function proxy(request: NextRequest) {
+  // Shopify calls this without a session; the route checks its own HMAC signature.
+  if (request.nextUrl.pathname === "/api/shopify/webhooks") return NextResponse.next();
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
