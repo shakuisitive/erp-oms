@@ -164,3 +164,10 @@ Hints: Shopify as a headless source of products; ERP.
 - **Why:** A product that is not Active in Shopify is not for sale, so it should not be orderable here. This reuses the existing rule and needs no extra code path.
 - **If the other reading was correct (draft products should also be sellable here):** drop the status filter in the Shopify client.
 - **Limit:** sync reads up to 100 variants per product. A product with more makes the sync fail with a clear error instead of archiving the variants it could not read.
+
+### A25. Shopify webhooks trigger a full, idempotent sync
+
+- **Assumed:** `POST /api/shopify/webhooks` handles `products/create`, `products/update` and `products/delete`. It checks the HMAC signature (401 if bad), answers 200 at once, and then runs the same full catalogue sync as the Sync button, using the service-role key (there is no signed-in user). The webhook body is not used to patch one product.
+- **Why:** The sync is already idempotent and serialised by an advisory lock (A2, A24), so duplicate, retried or out-of-order deliveries and bursts of events are harmless: the last sync wins and converges on Shopify's state. A deleted product needs no special case: it is simply absent from the list, so its variants are archived (A17). The catalogue is small, so a full sync per event is cheap.
+- **Limit:** Because the sync runs after the 200, a failed sync is only logged (Vercel logs) and Shopify does not retry it. The manual Sync button is the fallback.
+- **If the other reading was correct (patch one product from the payload):** add a per-product upsert function and use the payload; the route and HMAC check stay the same.
