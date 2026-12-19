@@ -171,3 +171,9 @@ Hints: Shopify as a headless source of products; ERP.
 - **Why:** The sync is already idempotent and serialised by an advisory lock (A2, A24), so duplicate, retried or out-of-order deliveries and bursts of events are harmless: the last sync wins and converges on Shopify's state. A deleted product needs no special case: it is simply absent from the list, so its variants are archived (A17). The catalogue is small, so a full sync per event is cheap.
 - **Limit:** Because the sync runs after the 200, a failed sync is only logged (Vercel logs) and Shopify does not retry it. The manual Sync button is the fallback.
 - **If the other reading was correct (patch one product from the payload):** add a per-product upsert function and use the payload; the route and HMAC check stay the same.
+
+### A26. Lists page on the server; timestamps show in Asia/Karachi
+- **Decision:** Orders, Goods receipts, Stock transfers, Fulfilments and the stock movement history load 20 rows per page (`?page=`, Supabase `range` + exact count). The Orders channel/status and Fulfilments location filters live in the URL and are applied in the query, so they combine with paging; changing one drops `page`. A page past the end redirects to page 1. Inventory and Products still search client-side (small, fully loaded lists).
+- **Why:** Orders and movements grow without bound; a URL-based state is shareable and survives refresh.
+- **Time:** timestamps (stored as UTC `timestamptz`) render in the fixed zone `Asia/Karachi` (labelled PKT) so the server render and the browser agree, with no hydration mismatch. Arrival dates (`received_on`) are plain dates and are not converted.
+- **If the other reading was correct (each viewer's own zone):** format in a client component after mount, or store a user time zone.

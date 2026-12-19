@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { one } from "@/lib/relation";
 import { createClient } from "@/lib/supabase/server";
 import { TableSkeleton } from "../../table-skeleton";
-import { formatTimestamp as fmt } from "../../format";
+import { formatTimestamp as fmt, TIME_ZONE_LABEL } from "../../format";
 import { channelLabel, FulfilmentStatusBadge, OrderStatusBadge } from "../status";
 import { CancelButton } from "./cancel-button";
 
@@ -66,7 +66,7 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
             <span className="font-mono">{order.number}</span>
             <OrderStatusBadge status={order.status!} />
             <span className="text-sm font-normal text-muted-foreground">{channelLabel(order.channel!)}</span>
-            <span className="text-sm font-normal text-muted-foreground">Created: {fmt(order.created_at)} UTC</span>
+            <span className="text-sm font-normal text-muted-foreground">Created: {fmt(order.created_at)} {TIME_ZONE_LABEL}</span>
           </CardTitle>
           {order.status === "confirmed" && <CancelButton id={order.id!} />}
         </CardHeader>
@@ -130,7 +130,7 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
             <CardTitle className="flex items-center gap-3 text-sm">
               Fulfilment · {one(f.locations)?.name}
               <FulfilmentStatusBadge status={f.status} />
-              {f.fulfilled_at && <span className="font-normal text-muted-foreground">{fmt(f.fulfilled_at)} UTC</span>}
+              {f.fulfilled_at && <span className="font-normal text-muted-foreground">{fmt(f.fulfilled_at)} {TIME_ZONE_LABEL}</span>}
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
