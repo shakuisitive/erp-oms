@@ -37,7 +37,7 @@ The service-role key is server/CLI only and is never prefixed `NEXT_PUBLIC_`.
 
 1. Create a development store and add sample products (`shopify store create`/the CLI's `--demo-data`, or a CSV import).
 2. In the Dev Dashboard (dev.shopify.com/dashboard) create an app with the `read_products` scope only, release a version and install it on the store. The app and the store must belong to the same organisation.
-3. (Optional, for auto sync) add webhook subscriptions for `products/create`, `products/update` and `products/delete` to a new app version, with API version `2026-10` and the URL `https://<your-vercel-domain>/api/shopify/webhooks`. See [A25](docs/ASSUMPTIONS.md).
+3. (Optional, for auto sync) add webhook subscriptions for `products/create`, `products/update` and `products/delete` to a new app version, with API version `2026-10` and the URL `https://<your-vercel-domain>/api/shopify/webhooks`. See [A25](docs/ASSUMPTIONS.md). Or register them from the CLI with `npm run shopify:webhooks` (idempotent: it only creates the missing subscriptions for `https://erp-oms.vercel.app/api/shopify/webhooks`).
 4. Set `SHOPIFY_STORE_DOMAIN` (e.g. `my-store.myshopify.com`), `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` in `.env.local`. Without them the Sync button is disabled.
 
 ### Vercel
