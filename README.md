@@ -1,57 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Order Management
 
-## Getting Started
+A small order management system for a business with a **Warehouse** and an **Outlet**. It tracks **Stock** at both **Locations**, and the **Orders** they fulfil, for two **Channels**: **Online** and **In-store**.
 
-First, run the development server:
+Terms are used as defined in [GLOSSARY.md](GLOSSARY.md). Choices where the brief was open are in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md), and the architectural decisions are in [docs/adr/](docs/adr/).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## What it does
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Products:** **Products**, **Variants** and **Prices** are pulled from a Shopify development store with "Sync from Shopify" and are read-only here. A **Variant** that has disappeared from Shopify (or whose Product is no longer Active) becomes an **Archived variant**: hidden from new documents, kept in history.
+- **Goods receipts:** incoming **Stock** arrives at the **Warehouse**.
+- **Stock transfers:** **Dispatch** from the **Warehouse**, then **Receive** at the **Outlet**. The **Stock** is **In transit** in between.
+- **Orders:** a confirmed **Order** is split into one **Fulfilment** per **Location** (**Split fulfilment**), each with an editable **Allocation**. Pending **Fulfilments** make **Stock** **Reserved**.
+- **Fulfilments:** "Mark fulfilled" takes the **Stock** out. An **Order** can be cancelled while every **Fulfilment** is still Pending.
+- **Inventory:** **Stock level**, **Reserved** and **Available** per **Variant** and **Location**, with the full **Stock movement** history.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Architecture
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Stock ledger** ([ADR 0001](docs/adr/0001-stock-ledger-with-derived-levels.md)): `stock_movements` is append-only. Nothing edits or deletes a movement.
+- **Derived levels:** **Stock level**, **Reserved** and **Available** are always computed from the ledger and the Pending **Fulfilments**, never stored.
+- **Locked Postgres functions** ([ADR 0003](docs/adr/0003-stock-rules-in-postgres-functions.md)): every action that changes stock is one plpgsql function (create goods receipt, dispatch, receive, confirm order, mark fulfilled, cancel order). It locks the variants it touches, checks the rules and writes everything in one transaction, so concurrent orders can't oversell. Next.js validates input and renders screens.
+- **Shopify** ([ADR 0002](docs/adr/0002-shopify-owns-products-app-owns-orders-and-stock.md)): Shopify owns products; this app owns orders and stock. `src/lib/shopify.ts` is a server-only client (client-credentials token cached in memory, Admin GraphQL `2026-10`, only ACTIVE products). The `sync_catalogue` function upserts by Shopify ID, archives missing Shopify variants, and never touches seed variants.
+- **Stack:** Next.js 16 (Cache Components), Supabase (Postgres, Auth, RLS), shadcn/ui, Vitest.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-## Setup (slice 1)
+## Setup
 
 Two hosted Supabase projects: **erp-oms** (app/demo) and **erp-oms-test** (tests only).
 
-1. Copy `.env.example` to `.env.local` (app project) and fill in the URL, anon key, service-role key and demo password. Create `.env.test.local` for the test project the same way, plus `APP_PROJECT_REF` (the app project's ref, so tests refuse to run against it).
-2. Apply migrations to each project in turn:
-   `npx supabase login`, then for each project `npx supabase link --project-ref <ref>` and `npx supabase db push`.
+1. Copy `.env.example` to `.env.local` (app project) and fill it in. Create `.env.test.local` for the test project the same way, plus `APP_PROJECT_REF` (the app project's ref, so the tests refuse to run against it).
+2. Apply the migrations to each project in turn: `npx supabase login`, then for each project `npx supabase link --project-ref <ref>` and `npx supabase db push --remote`. Push to erp-oms-test and run the tests first; push to erp-oms only after they pass.
 3. In each project's dashboard, turn off **Authentication → Sign In / Providers → Allow new users to sign up**.
-4. `npm run seed` seeds the app project (demo user, locations, currency, sample products).
-5. `npm run dev`; `npm test` runs integration tests against erp-oms-test.
+4. `npm run seed` seeds the app project (demo user, **Locations**, currency, sample products).
+5. `npm run dev`.
 
 The service-role key is server/CLI only and is never prefixed `NEXT_PUBLIC_`.
 
+### Shopify
+
+1. Create a development store and add sample products (`shopify store create`/the CLI's `--demo-data`, or a CSV import).
+2. In the Dev Dashboard (dev.shopify.com/dashboard) create an app with the `read_products` scope only, release a version and install it on the store. The app and the store must belong to the same organisation.
+3. Set `SHOPIFY_STORE_DOMAIN` (e.g. `my-store.myshopify.com`), `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` in `.env.local`. Without them the Sync button is disabled.
+
 ### Vercel
 
-Set these env vars in the Vercel project (Production): `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the **erp-oms** project. The service-role key and demo password are only needed locally for `npm run seed`, so don't add them to Vercel.
+Set these in the Vercel project (Production):
 
-> **Migrations convention:** every new public table needs an explicit `grant ... to service_role` (new Supabase projects don't grant it) and `revoke all ... from anon, authenticated` followed by `grant select ... to authenticated`. Apply with `npx supabase db push --remote` (without `--remote` it targets a local stack).
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from **erp-oms**.
+- `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET`, as **server-only** variables: never prefix them with `NEXT_PUBLIC_`. Sync runs on the server, so Vercel needs them too.
 
-> **Page convention (Next 16 `cacheComponents`):** every data page keeps its shell static and puts the data-fetching component inside `<Suspense>` with a skeleton fallback (see `src/app/(app)/products/`). All Supabase access goes through `createClient()` in `src/lib/supabase/server.ts`, which calls `await io()` first.
+The service-role key and demo password are only needed locally (seed and reset), so don't add them to Vercel.
+
+## Tests
+
+`npm test` runs Vitest against **erp-oms-test** (never the app project). The Shopify client tests use a faked `fetch`, so they need no Shopify account; the rest are integration tests of the Postgres functions. `npm run typecheck` and `npm run lint` are separate.
+
+## Demo
+
+**Login:** the demo user's email is `DEMO_USER_EMAIL` (default `demo@example.com`) and the password is the `DEMO_USER_PASSWORD` you set in `.env.local` when seeding. There are no roles.
+
+**Routine:**
+
+1. **Reset**, removing the seed products so the catalogue is Shopify-only: `npm run reset -- --yes --catalogue` (without `--catalogue` it clears documents and stock but keeps products).
+2. **Products → Sync from Shopify.** The counts show created, updated and archived.
+3. **Goods receipt:** receive stock at the **Warehouse**.
+4. **Stock transfer:** dispatch some to the **Outlet**, then receive it there.
+5. **Order:** create one that needs both **Locations** (a **Split fulfilment**); check **Reserved** in Inventory.
+6. **Fulfilments:** Mark fulfilled for each, and watch **Stock levels** and the movement history update.
+
+## Conventions
+
+> **Migrations:** every new public table needs an explicit `grant ... to service_role` (new Supabase projects don't grant it) and `revoke all ... from anon, authenticated` followed by `grant select ... to authenticated`. New constraints get explicit names. Apply with `npx supabase db push --remote` (without `--remote` it targets a local stack).
+
+> **Pages (Next 16 `cacheComponents`):** every data page keeps its shell static and puts the data-fetching component inside `<Suspense>` with a skeleton fallback (see `src/app/(app)/products/`). All Supabase access goes through `createClient()` in `src/lib/supabase/server.ts`, which calls `await io()` first.
