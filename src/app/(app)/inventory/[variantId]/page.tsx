@@ -7,12 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { one } from "@/lib/relation";
+import { pageRange, parsePage, type SearchParams } from "@/lib/pagination";
 import { createClient } from "@/lib/supabase/server";
+import { formatTimestamp, TIME_ZONE_LABEL } from "../../format";
+import { checkPageQuery, Pager } from "../../pager";
 import { TableSkeleton } from "../../table-skeleton";
 
 export const metadata = { title: "Stock movements" };
 
-export default function MovementsPage({ params }: { params: Promise<{ variantId: string }> }) {
+export default function MovementsPage({ params, searchParams }: { params: Promise<{ variantId: string }>; searchParams: Promise<SearchParams> }) {
   return (
     <div className="flex flex-col gap-4">
       <div>
@@ -21,7 +24,7 @@ export default function MovementsPage({ params }: { params: Promise<{ variantId:
         </Button>
       </div>
       <Suspense fallback={<TableSkeleton />}>
-        <Movements params={params} />
+        <Movements params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
@@ -35,16 +38,22 @@ const TYPE_LABEL: Record<string, string> = {
 };
 const DOC_PATH: Record<string, string> = { goods_receipt: "goods-receipts", stock_transfer: "stock-transfers", order: "orders" };
 
-async function Movements({ params }: { params: Promise<{ variantId: string }> }) {
+async function Movements({ params, searchParams }: { params: Promise<{ variantId: string }>; searchParams: Promise<SearchParams> }) {
   const { variantId } = await params;
+  const page = parsePage((await searchParams).page);
   if (!/^\d+$/.test(variantId)) notFound();
   const supabase = await createClient();
   const [variant, history] = await Promise.all([
     supabase.from("variants").select("title, sku, products(title)").eq("id", variantId).maybeSingle(),
-    supabase.from("stock_movement_history").select("*").eq("variant_id", variantId).order("id", { ascending: false }),
+    supabase
+      .from("stock_movement_history")
+      .select("*", { count: "exact" })
+      .eq("variant_id", variantId)
+      .order("id", { ascending: false })
+      .range(...pageRange(page)),
   ]);
   if (variant.error) throw new Error(variant.error.message);
-  if (history.error) throw new Error(history.error.message);
+  checkPageQuery(history.error, `/inventory/${variantId}`);
   if (!variant.data) notFound();
 
   return (
@@ -60,7 +69,7 @@ async function Movements({ params }: { params: Promise<{ variantId: string }> })
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/50">
-                <TableHead className="pl-4">When (UTC)</TableHead>
+                <TableHead className="pl-4">When ({TIME_ZONE_LABEL})</TableHead>
                 <TableHead>Location</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Document</TableHead>
@@ -68,16 +77,16 @@ async function Movements({ params }: { params: Promise<{ variantId: string }> })
               </TableRow>
             </TableHeader>
             <TableBody>
-              {history.data.length === 0 && (
+              {history.data!.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center text-muted-foreground">
                     No stock movements yet.
                   </TableCell>
                 </TableRow>
               )}
-              {history.data.map((m) => (
+              {history.data!.map((m) => (
                 <TableRow key={m.id}>
-                  <TableCell className="pl-4 tabular-nums">{m.created_at.slice(0, 16).replace("T", " ")}</TableCell>
+                  <TableCell className="pl-4 tabular-nums">{formatTimestamp(m.created_at)}</TableCell>
                   <TableCell>{m.location_name}</TableCell>
                   <TableCell>
                     <Badge variant="outline">{TYPE_LABEL[m.movement_type] ?? m.movement_type}</Badge>
@@ -100,6 +109,7 @@ async function Movements({ params }: { params: Promise<{ variantId: string }> })
           </Table>
         </CardContent>
       </Card>
+      <Pager basePath={`/inventory/${variantId}`} page={page} count={history.count ?? 0} />
     </>
   );
 }
