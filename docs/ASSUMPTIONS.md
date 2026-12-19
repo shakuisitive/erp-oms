@@ -81,6 +81,7 @@ Hints: Shopify as a headless source of products; ERP.
 - **Assumed:** No Shopify store existed, so we created a development store in Shopify's Dev Dashboard and filled it with sample products. Our app reads it through a Dev Dashboard app with only the `read_products` scope. The app gets short-lived access tokens (24 hours) with the client-credentials grant, because Shopify no longer lets new stores create admin custom apps with a permanent token (as of January 1, 2026).
 - **Why:** We needed a real Shopify source to show the headless integration.
 - **If the other reading was correct (the company's real store is the source):** only the store domain and credentials change. The sync code stays the same.
+- **Verified (2026-12-19, dev store `erp-oms-demo`):** the token request works as form-encoded (`application/x-www-form-urlencoded`) with `grant_type=client_credentials`, as in Shopify's docs; nothing differs from the spec. One page of products returned 17 products and 26 variants, and 23 of those variants have no SKU, so null SKUs are the normal case for this store.
 
 ### A12. Allocation is proposed from the home location first, and the user can edit it
 
@@ -124,6 +125,7 @@ Hints: Shopify as a headless source of products; ERP.
 
 - **Assumed:** All prices are in the Shopify store's default currency, read during sync.
 - **Why:** The requirement mentions no currencies. Shopify returns variant prices in the store's default currency.
+- **Verified (2026-12-19):** the Admin GraphQL field `shop.currencyCode` exists on API `2026-10` and returned `PKR` for the dev store, as specified. Variant `price` came back as a decimal string, converted to a number.
 - **If the other reading was correct (multiple currencies):** store a currency on every price and order, and add exchange rates. Order totals would then be per currency.
 
 ### A19. Orders can be cancelled only before any fulfilment is done
