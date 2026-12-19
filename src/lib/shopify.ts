@@ -79,7 +79,7 @@ const PRODUCT_FILTER = "status:active";
 const QUERY = `query Catalogue($first: Int!, $after: String, $query: String) {
   shop { currencyCode }
   products(first: $first, after: $after, query: $query) {
-    nodes { id title variants(first: 100) { nodes { id title sku price } } }
+    nodes { id title variants(first: 100) { nodes { id title sku price } pageInfo { hasNextPage } } }
     pageInfo { hasNextPage endCursor }
   }
 }`;
@@ -88,14 +88,14 @@ type Page = {
   data?: {
     shop: { currencyCode: string };
     products: {
-      nodes: { id: string; title: string; variants: { nodes: { id: string; title: string; sku: string | null; price: string }[] } }[];
+      nodes: { id: string; title: string; variants: { nodes: { id: string; title: string; sku: string | null; price: string }[]; pageInfo: { hasNextPage: boolean } } }[];
       pageInfo: { hasNextPage: boolean; endCursor: string | null };
     };
   };
   errors?: { message: string }[];
 };
 
-/** Fetches every product with its variants, plus the shop currency. */
+/** Fetches every ACTIVE product with its variants, plus the shop currency. */
 export async function fetchCatalogue(): Promise<ShopifyCatalogue> {
   const { domain } = config();
   const token = await getToken();
@@ -123,6 +123,10 @@ export async function fetchCatalogue(): Promise<ShopifyCatalogue> {
 
     currency = body.data.shop.currencyCode;
     for (const p of body.data.products.nodes) {
+      // Sync archives anything missing from the list, so a truncated variant list must fail loudly instead.
+      if (p.variants.pageInfo.hasNextPage) {
+        throw new ShopifyError(`Product "${p.title}" has more than 100 variants, which sync does not support yet.`);
+      }
       products.push({
         shopify_id: p.id,
         title: p.title,

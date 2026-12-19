@@ -81,7 +81,7 @@ Hints: Shopify as a headless source of products; ERP.
 - **Assumed:** No Shopify store existed, so we created a development store in Shopify's Dev Dashboard and filled it with sample products. Our app reads it through a Dev Dashboard app with only the `read_products` scope. The app gets short-lived access tokens (24 hours) with the client-credentials grant, because Shopify no longer lets new stores create admin custom apps with a permanent token (as of January 1, 2026).
 - **Why:** We needed a real Shopify source to show the headless integration.
 - **If the other reading was correct (the company's real store is the source):** only the store domain and credentials change. The sync code stays the same.
-- **Verified (2026-12-19, dev store `erp-oms-demo`):** the token request works as form-encoded (`application/x-www-form-urlencoded`) with `grant_type=client_credentials`, as in Shopify's docs; nothing differs from the spec. One page of products returned 17 products and 26 variants, and 23 of those variants have no SKU, so null SKUs are the normal case for this store.
+- **Verified (2026-12-19, dev store `erp-oms-demo`):** the token request works as form-encoded (`application/x-www-form-urlencoded`) with `grant_type=client_credentials`, as in Shopify's docs; nothing differs from the spec. The first run (before A24 filtered to Active products) returned 17 products and 26 variants, and 23 of those variants have no SKU, so null SKUs are the normal case for this store.
 
 ### A12. Allocation is proposed from the home location first, and the user can edit it
 
@@ -163,3 +163,4 @@ Hints: Shopify as a headless source of products; ERP.
 - **Assumed:** Sync asks Shopify only for products with status ACTIVE. Variants of draft or archived Shopify products are therefore absent from the list, and the sync archives them like any other missing variant (A17).
 - **Why:** A product that is not Active in Shopify is not for sale, so it should not be orderable here. This reuses the existing rule and needs no extra code path.
 - **If the other reading was correct (draft products should also be sellable here):** drop the status filter in the Shopify client.
+- **Limit:** sync reads up to 100 variants per product. A product with more makes the sync fail with a clear error instead of archiving the variants it could not read.

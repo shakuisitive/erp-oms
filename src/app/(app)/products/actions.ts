@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { fetchCatalogue, ShopifyError, shopifyConfigured } from "@/lib/shopify";
 
-export type SyncState = { error?: string; result?: { created: number; updated: number; archived: number } };
+export type SyncResult = { created: number; updated: number; archived: number };
+export type SyncState = { error?: string; result?: SyncResult };
 
 // useActionState passes the previous state and the form data; neither is used.
 export async function syncFromShopify(...[]: [SyncState, FormData]): Promise<SyncState> {
@@ -25,5 +26,5 @@ export async function syncFromShopify(...[]: [SyncState, FormData]): Promise<Syn
   if (error) return { error: error.code === "P0001" ? error.message : "Could not save the Shopify catalogue. Please try again." };
 
   revalidatePath("/", "layout");
-  return { result: data as NonNullable<SyncState["result"]> };
+  return { result: data as SyncResult };
 }

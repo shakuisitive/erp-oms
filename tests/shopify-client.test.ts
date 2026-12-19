@@ -6,12 +6,12 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const token = (expires_in = 86399, access_token = "tok-1") => json({ access_token, scope: "read_products", expires_in });
 
 type Variant = { id: string; title: string; sku: string | null; price: string };
-const page = (products: { id: string; title: string; variants?: Variant[] }[], next: string | null = null) =>
+const page = (products: { id: string; title: string; variants?: Variant[]; moreVariants?: boolean }[], next: string | null = null) =>
   json({
     data: {
       shop: { currencyCode: "EUR" },
       products: {
-        nodes: products.map((p) => ({ id: p.id, title: p.title, variants: { nodes: p.variants ?? [] } })),
+        nodes: products.map((p) => ({ id: p.id, title: p.title, variants: { nodes: p.variants ?? [], pageInfo: { hasNextPage: p.moreVariants ?? false } } })),
         pageInfo: { hasNextPage: next !== null, endCursor: next },
       },
     },
@@ -153,6 +153,11 @@ describe("product status", () => {
 });
 
 describe("errors", () => {
+  it("refuses a product whose variants do not fit one page, instead of letting sync archive the rest", async () => {
+    fetchMock.mockResolvedValueOnce(token()).mockResolvedValueOnce(page([{ id: "p", title: "Huge", moreVariants: true }]));
+    await expect(fetchCatalogue()).rejects.toThrow(/Huge.*more than 100 variants/);
+  });
+
   it("raises a clear error when the token request fails", async () => {
     fetchMock.mockResolvedValueOnce(json({ error: "shop_not_permitted" }, 400));
     await expect(fetchCatalogue()).rejects.toThrow(/token request failed.*400/i);
