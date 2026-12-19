@@ -1,11 +1,8 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { channelLabel } from "../orders/status";
+import { FilterSelect } from "../filter-select";
 import { FulfilButton } from "./fulfil-button";
 
 type Row = {
@@ -18,25 +15,11 @@ type Row = {
   lines: { id: number; label: string; sku: string | null; quantity: number }[];
 };
 
-const selectClass =
-  "h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
-
-export function FulfilmentsGrid({ rows, locations }: { rows: Row[]; locations: { id: number; name: string }[] }) {
-  const [location, setLocation] = useState("");
-  const data = rows.filter((r) => !location || String(r.location_id) === location);
-
+export function FulfilmentsGrid({ rows, locations, location }: { rows: Row[]; locations: { id: number; name: string }[]; location: string }) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <Label htmlFor="location-filter">Location</Label>
-        <select id="location-filter" className={selectClass} value={location} onChange={(e) => setLocation(e.target.value)}>
-          <option value="">All</option>
-          {locations.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.name}
-            </option>
-          ))}
-        </select>
+      <div>
+        <FilterSelect name="location" label="Location" value={location} options={locations.map((l) => ({ value: String(l.id), label: l.name }))} />
       </div>
       <Card className="py-0">
         <CardContent className="p-0">
@@ -51,14 +34,14 @@ export function FulfilmentsGrid({ rows, locations }: { rows: Row[]; locations: {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.length === 0 && (
+              {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center text-muted-foreground">
                     No Pending Fulfilments.
                   </TableCell>
                 </TableRow>
               )}
-              {data.map((f) => (
+              {rows.map((f) => (
                 <TableRow key={f.id}>
                   <TableCell className="pl-4 align-top font-mono text-xs">
                     <Link href={`/orders/${f.order_id}`} className="font-medium text-primary hover:underline">

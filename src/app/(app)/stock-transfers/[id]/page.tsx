@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { one } from "@/lib/relation";
 import { createClient } from "@/lib/supabase/server";
 import { TableSkeleton } from "../../table-skeleton";
-import { formatTimestamp as fmt } from "../../format";
+import { formatTimestamp as fmt, TIME_ZONE_LABEL } from "../../format";
 import { StatusBadge } from "../status-badge";
 import { ReceiveButton } from "./receive-button";
 
@@ -50,8 +50,8 @@ async function Transfer({ params }: { params: Promise<{ id: string }> }) {
         <CardTitle className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
           <span className="font-mono">{data.number}</span>
           <StatusBadge status={data.status} />
-          <span className="text-sm font-normal text-muted-foreground">Dispatched: {fmt(data.dispatched_at)} UTC</span>
-          <span className="text-sm font-normal text-muted-foreground">Received: {fmt(data.received_at)}{data.received_at && " UTC"}</span>
+          <span className="text-sm font-normal text-muted-foreground">Dispatched: {fmt(data.dispatched_at)} {TIME_ZONE_LABEL}</span>
+          <span className="text-sm font-normal text-muted-foreground">Received: {fmt(data.received_at)}{data.received_at && ` ${TIME_ZONE_LABEL}`}</span>
         </CardTitle>
         {data.status === "dispatched" && <ReceiveButton id={data.id} />}
       </CardHeader>

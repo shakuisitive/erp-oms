@@ -6,6 +6,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "../login/actions";
 import { AppSidebar } from "./app-sidebar";
+import { SidebarSkeleton } from "./sidebar-skeleton";
 import { PageHeading, PageTitle } from "./page-title";
 
 async function UserMenu() {
@@ -28,7 +29,7 @@ async function UserMenu() {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
-      <Suspense fallback={null}><AppSidebar /></Suspense>
+      <Suspense fallback={<SidebarSkeleton />}><AppSidebar /></Suspense>
       <SidebarInset className="bg-muted/40">
         <header className="flex h-14 items-center gap-2 border-b bg-background px-4 shadow-xs">
           <SidebarTrigger />

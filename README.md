@@ -59,14 +59,15 @@ The demo password is only needed locally (seed and reset), so don't add it to Ve
 
 **Login:** the demo user's email is `DEMO_USER_EMAIL` (default `demo@example.com`) and the password is the `DEMO_USER_PASSWORD` you set in `.env.local` when seeding. There are no roles.
 
-**Routine:**
+**Routine** (jewellery catalogue from `docs/demo/jewellery-products.csv`; the example uses **Gold Plated Jhumka Earrings / Gold**, SKU `JW-EAR-001-GLD`):
 
 1. **Reset**, removing the seed products so the catalogue is Shopify-only: `npm run reset -- --yes --catalogue` (without `--catalogue` it clears documents and stock but keeps products).
-2. **Products → Sync from Shopify.** The counts show created, updated and archived.
-3. **Goods receipt:** receive stock at the **Warehouse**.
-4. **Stock transfer:** dispatch some to the **Outlet**, then receive it there.
-5. **Order:** create one that needs both **Locations** (a **Split fulfilment**); check **Reserved** in Inventory.
-6. **Fulfilments:** Mark fulfilled for each, and watch **Stock levels** and the movement history update.
+2. **Products → Sync from Shopify.** The counts show created, updated and archived. Try the search box (title or SKU).
+3. **Goods receipt:** receive **20** × `JW-EAR-001-GLD` at the **Warehouse**.
+4. **Stock transfer:** dispatch **8** to the **Outlet** (Inventory shows 8 In transit), then Receive it.
+5. **Order:** an **In-store** order for **10** × `JW-EAR-001-GLD`. The Outlet has only 8, so it is a **Split fulfilment**: Outlet 8 + Warehouse 2. Check **Reserved** in Inventory.
+6. **Fulfilments:** Mark fulfilled for both (filter by Location), then open the Variant in Inventory to see the movement history (times are Asia/Karachi).
+7. **Optional:** an **Online** order, then Cancel it while Confirmed to see the reservation released.
 
 ## Conventions
 
