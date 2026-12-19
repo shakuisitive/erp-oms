@@ -157,3 +157,9 @@ Hints: Shopify as a headless source of products; ERP.
 - **Assumed:** There's no local Supabase or Docker. "erp-oms" serves the app and the Vercel demo. "erp-oms-test" is used only by the Vitest integration tests. Both get the same schema from the same migration files, pushed with the Supabase CLI (via npx), linked to each project in turn.
 - **Why:** This avoids running Docker locally. Tests run against the same kind of hosted Postgres the demo uses, and can never wipe or pollute demo data.
 - **If the other reading was correct (local development database):** run `supabase start` and point the tests at it. The migrations and tests stay the same.
+
+### A24. Only ACTIVE Shopify products are live
+
+- **Assumed:** Sync asks Shopify only for products with status ACTIVE. Variants of draft or archived Shopify products are therefore absent from the list, and the sync archives them like any other missing variant (A17).
+- **Why:** A product that is not Active in Shopify is not for sale, so it should not be orderable here. This reuses the existing rule and needs no extra code path.
+- **If the other reading was correct (draft products should also be sellable here):** drop the status filter in the Shopify client.

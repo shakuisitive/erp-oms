@@ -136,9 +136,19 @@ describe("catalogue", () => {
     expect(result.products.map((p) => p.title)).toEqual(["One", "Two"]);
     const first = JSON.parse(fetchMock.mock.calls[1][1].body);
     const second = JSON.parse(fetchMock.mock.calls[2][1].body);
-    expect(first.variables).toEqual({ first: 50, after: null });
-    expect(second.variables).toEqual({ first: 50, after: "cursor-1" });
+    expect(first.variables).toEqual({ first: 50, after: null, query: "status:active" });
+    expect(second.variables).toEqual({ first: 50, after: "cursor-1", query: "status:active" });
     expect(first.query).toContain("currencyCode");
+  });
+});
+
+describe("product status", () => {
+  it("asks Shopify only for ACTIVE products, so archived and draft ones drop out of the list", async () => {
+    fetchMock.mockResolvedValueOnce(token()).mockResolvedValueOnce(page([]));
+    await fetchCatalogue();
+    const body = JSON.parse(fetchMock.mock.calls[1][1].body);
+    expect(body.variables.query).toBe("status:active");
+    expect(body.query).toMatch(/products\(first: \$first, after: \$after, query: \$query\)/);
   });
 });
 

@@ -73,9 +73,12 @@ async function getToken(): Promise<string> {
   return body.access_token;
 }
 
-const QUERY = `query Catalogue($first: Int!, $after: String) {
+/** Only ACTIVE products are live. Draft and archived ones are left out, so sync archives their variants. */
+const PRODUCT_FILTER = "status:active";
+
+const QUERY = `query Catalogue($first: Int!, $after: String, $query: String) {
   shop { currencyCode }
-  products(first: $first, after: $after) {
+  products(first: $first, after: $after, query: $query) {
     nodes { id title variants(first: 100) { nodes { id title sku price } } }
     pageInfo { hasNextPage endCursor }
   }
@@ -106,7 +109,7 @@ export async function fetchCatalogue(): Promise<ShopifyCatalogue> {
       {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": token },
-        body: JSON.stringify({ query: QUERY, variables: { first: PAGE_SIZE, after } }),
+        body: JSON.stringify({ query: QUERY, variables: { first: PAGE_SIZE, after, query: PRODUCT_FILTER } }),
       },
       "catalogue query",
     );
