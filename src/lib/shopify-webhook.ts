@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { SyncState } from "./catalogue-sync";
 
 /** Topics that trigger a catalogue sync. Anything else is acknowledged and ignored. */
-export const SYNC_TOPICS = ["products/create", "products/update", "products/delete"];
+const SYNC_TOPICS = ["products/create", "products/update", "products/delete"];
 
 /** True when `signature` is the base64 HMAC-SHA256 of the raw body under `secret`. Constant-time compare. */
 export function verifyShopifyHmac(rawBody: string, signature: string | null, secret: string | undefined): boolean {

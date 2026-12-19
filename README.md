@@ -72,4 +72,6 @@ The demo password is only needed locally (seed and reset), so don't add it to Ve
 
 > **Migrations:** every new public table needs an explicit `grant ... to service_role` (new Supabase projects don't grant it) and `revoke all ... from anon, authenticated` followed by `grant select ... to authenticated`. New constraints get explicit names. Apply with `npx supabase db push --remote` (without `--remote` it targets a local stack).
 
+> **Supabase clients:** `createClient()` is the cookie-bound client for signed-in users. The only exception is `createAdminClient()` in `src/lib/supabase/admin.ts` (service role, no session), used by the Shopify webhook route.
+
 > **Pages (Next 16 `cacheComponents`):** every data page keeps its shell static and puts the data-fetching component inside `<Suspense>` with a skeleton fallback (see `src/app/(app)/products/`). All Supabase access goes through `createClient()` in `src/lib/supabase/server.ts`, which calls `await io()` first.
