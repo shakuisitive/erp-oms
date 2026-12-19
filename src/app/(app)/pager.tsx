@@ -12,7 +12,7 @@ type Params = Record<string, string | number | undefined>;
  */
 export function checkPageQuery(error: { code?: string; message: string } | null, basePath: string, filters: Params = {}) {
   if (!error) return;
-  if (error.code === "PGRST103") redirect(`${basePath}${buildQuery(filters)}`);
+  if (error.code === "PGRST103" || /range not satisfiable/i.test(error.message)) redirect(`${basePath}${buildQuery(filters)}`);
   throw new Error(error.message);
 }
 
